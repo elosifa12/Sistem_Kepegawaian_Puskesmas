@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Medika Staf Puskesmas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+       <nav class="navbar no-print">
+        <div class="brand">MEDIKA <span>STAF</span></div>
+        <div style="display:flex; align-items:center; gap:15px;">
+            <span id="user-info" style="font-size:0.9rem; color:#e0f2fe;"></span>
+            <button id="logout-btn" class="btn-danger">Keluar</button>
+        </div>
+    </nav>
+
+
+    <main class="container">
+        <!-- KOP SURAT RESMI (Otomatis muncul HANYA saat dicetak) -->
+        <div class="print-only kop-surat">
+            <div class="kop-text">
+                <h3>PEMERINTAH KOTA KUPANG</h3>
+                <h2>DINAS KESEHATAN — UPTD PUSKESMAS ALAK</h2>
+                <p>Jl. Pahlawan No. 12, Kec. Alak, Kota Kupang, Nusa Tenggara Timur</p>
+                <p>Email: puskesmasalak@kupangkota.go.id | Telp: (0380) 890123</p>
+            </div>
+            <hr class="kop-line">
+            <h4 class="judul-laporan">LAPORAN DATA KEPEGAWAIAN TENAGA KESEHATAN & STAF</h4>
+        </div>
+        
+                <!-- Menu Tab Navigasi -->
+        <div class="nav-tabs no-print">
+            <button class="tab-btn active" id="tab-pegawai-btn" onclick="switchTab('pegawai')">Data Tenaga & Unit Kerja</button>
+            <button class="tab-btn" id="tab-cuti-btn" onclick="switchTab('cuti')">Pengajuan Cuti & Tukar Jadwal</button>
+        </div>
+
+        <div id="section-pegawai">
+
+
+        <div class="stats-grid no-print">
+            <div class="stat-card"><h3>Total Pegawai</h3><p id="stat-total">0</p></div>
+            <div class="stat-card"><h3>Pegawai Tetap</h3><p id="stat-tetap">0</p></div>
+            <div class="stat-card"><h3>Pegawai Kontrak</h3><p id="stat-kontrak">0</p></div>
+            <div class="stat-card"><h3>Magang</h3><p id="stat-magang">0</p></div>
+        </div>
+
+        <div class="toolbar no-print">
+            <input type="text" id="search-input" placeholder="Cari NIP, Nama, atau Divisi/Poli...">
+            <div class="toolbar-buttons">
+                <button id="print-btn" class="btn-print" onclick="cetakLaporan()">Cetak / Unduh PDF</button>
+                <button id="open-modal-btn" class="btn-primary">+ Tambah Pegawai</button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>NIP</th>
+                        <th>Nama Lengkap</th>
+                        <th>L/P</th>
+                        <th>Divisi / Poli</th>
+                        <th>Jabatan</th>
+                        <th>Status</th>
+                        <th>No. HP</th>
+                        <th class="no-print">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="pegawai-tbody">
+                    <tr><td colspan="9" style="text-align:center;">Memuat data dari Supabase Cloud...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- AREA TANDA TANGAN (Otomatis muncul HANYA saat dicetak) -->
+        <div class="print-only ttd-container">
+            <div class="ttd-box">
+                <p>Kupang, <span id="tanggal-cetak"></span></p>
+                <p>Mengetahui,</p>
+                <p><b>Kepala UPTD Puskesmas Alak</b></p>
+                <div class="ttd-space"></div>
+                <p><b><u>dr. Yohanes Baptista Leki</u></b></p>
+                <p>NIP. 198501122015011001</p>
+            </div>
+        </div>
+            </div> <!-- Penutup section-pegawai -->
+          </main>
+
+        <!-- TAB 2: CUTI & TUKAR JADWAL -->
+        <div id="section-cuti" class="hidden no-print">
+            <div class="toolbar">
+                <h2 style="color:#0f766e; font-size:1.25rem;">Daftar Pengajuan Cuti & Tukar Jadwal Shift</h2>
+                <button id="open-cuti-modal-btn" class="btn-primary">+ Ajukan Cuti / Tukar Jadwal</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Pegawai (Poli/Unit)</th>
+                            <th>Jenis Pengajuan</th>
+                            <th>Tanggal</th>
+                            <th>Pegawai Pengganti</th>
+                            <th>Alasan</th>
+                            <th>Status</th>
+                            <th>Aksi / Persetujuan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuti-tbody">
+                        <tr><td colspan="8" style="text-align:center;">Memuat data pengajuan...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+    <!-- Modal Form Tambah / Edit -->
+    <div id="pegawai-modal" class="modal hidden no-print">
+        <div class="modal-content">
+            <h3 id="modal-title">Tambah Data Pegawai</h3>
+            <form id="pegawai-form">
+                <input type="hidden" id="pegawai-id">
+                <label>NIP</label>
+                <input type="text" id="nip" required>
+                <label>Nama Lengkap</label>
+                <input type="text" id="nama_lengkap" required>
+                <label>Jenis Kelamin</label>
+                <select id="jenis_kelamin">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                </select>
+                <label>Divisi / Poli</label>
+                <select id="divisi">
+                    <option value="Poli Umum">Poli Umum</option>
+                    <option value="Poli Gigi & Mulut">Poli Gigi & Mulut</option>
+                    <option value="Poli KIA & KB">Poli KIA & KB</option>
+                    <option value="UGD & Rawat Inap">UGD & Rawat Inap</option>
+                    <option value="Instalasi Farmasi">Instalasi Farmasi</option>
+                    <option value="Laboratorium">Laboratorium</option>
+                    <option value="Poli Gizi & Imunisasi">Poli Gizi & Imunisasi</option>
+                    <option value="Tata Usaha & Administrasi">Tata Usaha & Administrasi</option>
+                </select>
+                <label>Jabatan</label>
+                <select id="jabatan">
+                    <option value="Kepala Puskesmas">Kepala Puskesmas</option>
+                    <option value="Kepala Tata Usaha">Kepala Tata Usaha</option>
+                    <option value="Kepala Ruangan">Kepala Ruangan</option>
+                    <option value="Dokter Umum">Dokter Umum</option>
+                    <option value="Dokter Gigi">Dokter Gigi</option>
+                    <option value="Apoteker Penanggung Jawab">Apoteker Penanggung Jawab</option>
+                    <option value="Asisten Apoteker">Asisten Apoteker</option>
+                    <option value="Staf Farmasi">Staf Farmasi</option>
+                    <option value="Bidan Koordinator">Bidan Koordinator</option>
+                    <option value="Bidan Pelaksana">Bidan Pelaksana</option>
+                    <option value="Perawat Senior">Perawat Senior</option>
+                    <option value="Perawat Pelaksana">Perawat Pelaksana</option>
+                    <option value="Perawat Gigi">Perawat Gigi</option>
+                    <option value="Analis Kesehatan">Analis Kesehatan</option>
+                    <option value="Ahli Gizi">Ahli Gizi</option>
+                    <option value="Nutrisionis">Nutrisionis</option>
+                    <option value="Sanitarian">Sanitarian</option>
+                    <option value="Penyuluh Kesehatan">Penyuluh Kesehatan</option>
+                    <option value="Staf Rekam Medis & IT">Staf Rekam Medis & IT</option>
+                    <option value="Perekam Medis">Perekam Medis</option>
+                    <option value="Petugas Loket Pendaftaran">Petugas Loket Pendaftaran</option>
+                    <option value="Bendahara Puskesmas">Bendahara Puskesmas</option>
+                    <option value="Staf Keuangan">Staf Keuangan</option>
+                    <option value="Staf Administrasi">Staf Administrasi</option>
+                    <option value="Perawat Magang">Perawat Magang</option>
+                    <option value="Bidan Magang">Bidan Magang</option>
+                    <option value="Analis Magang">Analis Magang</option>
+                    <option value="Staf Farmasi Magang">Staf Farmasi Magang</option>
+                    <option value="Staf IT Magang">Staf IT Magang</option>
+                </select>
+                <label>Status Kerja</label>
+                <select id="status_kerja">
+                    <option value="Tetap">Tetap</option>
+                    <option value="Kontrak">Kontrak</option>
+                    <option value="Magang">Magang</option>
+                </select>
+                <label>No. HP</label>
+                <input type="text" id="no_hp" required>
+                <div class="modal-actions">
+                    <button type="button" id="close-modal-btn" class="btn-secondary">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- WADAH CETAK SURAT CUTI / PENOLAKAN (Hanya muncul saat mencetak surat cuti) -->
+    <div id="surat-cuti-print" class="hidden"></div>
+
+
+      <!-- Modal Form Pengajuan Cuti / Tukar Jadwal -->
+    <div id="cuti-modal" class="modal hidden no-print">
+        <div class="modal-content">
+            <h3>Form Pengajuan Cuti / Tukar Jadwal</h3>
+            <form id="cuti-form">
+                <label>Nama Pegawai yang Mengajukan</label>
+                <select id="cuti-id-pegawai" required></select>
+
+                <label>Jenis Pengajuan</label>
+                <select id="cuti-jenis">
+                    <option value="Cuti Tahunan">Cuti Tahunan</option>
+                    <option value="Cuti Sakit">Cuti Sakit</option>
+                    <option value="Tukar Jadwal Shift">Tukar Jadwal Shift</option>
+                </select>
+
+                <label>Tanggal Mulai</label>
+                <input type="date" id="cuti-mulai" required>
+
+                <label>Tanggal Selesai</label>
+                <input type="date" id="cuti-selesai" required>
+
+                <label>Pegawai Pengganti / Rekan Tukar Shift</label>
+                <select id="cuti-pengganti"></select>
+
+                <label>Alasan / Keterangan</label>
+                <input type="text" id="cuti-alasan" placeholder="Contoh: Acara keluarga / Tukar shift pagi" required>
+
+                <div class="modal-actions">
+                    <button type="button" id="close-cuti-modal-btn" class="btn-secondary">Batal</button>
+                    <button type="submit" class="btn-primary">Kirim Pengajuan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+  
+
+    <script src="app.js"></script>
+</body>
+</html>
