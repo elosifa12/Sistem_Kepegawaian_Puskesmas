@@ -250,10 +250,12 @@ if (tbody) {
         const cutiTbody = document.getElementById('cuti-tbody');
         const roleAktif = localStorage.getItem('userRole') || 'Admin Tata Usaha';
         
-        const theadRow = document.getElementById('cuti-thead-row');
-        if (theadRow && roleAktif === 'Admin Tata Usaha' && !document.getElementById('th-aksi-cuti')) {
+               const theadRow = document.getElementById('cuti-thead-row');
+        const bolehAksi = (roleAktif === 'Admin Tata Usaha' || roleAktif === 'Kepala Puskesmas');
+        if (theadRow && bolehAksi && !document.getElementById('th-aksi-cuti')) {
             theadRow.innerHTML += '<th id="th-aksi-cuti">Aksi / Persetujuan</th>';
         }
+
 
         try {
             const res = await fetch(`${API_CUTI}?select=*,pegawai(nip,nama_lengkap,divisi)&order=id.desc`, { headers: HEADERS });
@@ -281,22 +283,19 @@ if (tbody) {
                         <td>${c.pegawai_pengganti}</td>
                         <td>${c.alasan}</td>
                         <td><span class="badge badge-${kelasBadge}">${c.status_pengajuan}</span></td>
-                        ${(roleAktif === 'Admin Tata Usaha' || roleAktif === 'Kepala Puskesmas')
+                        ${bolehAksi
                             ? `<td style="display:flex; gap:4px; align-items:center;">
-                                ${roleAktif === 'Admin Tata Usaha'
-                                    ? `<td style="display:flex; gap:4px; align-items:center;">
-                                        <button class="btn-print" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="ubahStatusCuti(${c.id}, 'Diverifikasi TU')">Verifikasi TU</button>
-                                        <button class="btn-del" onclick="ubahStatusCuti(${c.id}, 'Ditolak')">Tolak</button>
-                                        ${c.status_pengajuan === 'Disetujui'
-                                            ? `<button class="btn-primary" style="padding:0.35rem 0.6rem; font-size:0.8rem; background:#0284c7;" onclick="cetakSuratCuti(${c.id})">Cetak Surat Izin</button>`
-                                            : c.status_pengajuan === 'Ditolak'
-                                            ? `<button class="btn-secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="cetakSuratCuti(${c.id})">Cetak Penolakan</button>`
-                                            : `<button disabled style="background:#e2e8f0; color:#94a3b8; padding:0.35rem 0.6rem; font-size:0.8rem; cursor:not-allowed;">Cetak Surat</button>`
-                                        }
-                                    </td>`
-                                    : ''
-                                }
-
+                                   ${roleAktif === 'Kepala Puskesmas'
+                                       ? `<button class="btn-primary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="ubahStatusCuti(${c.id}, 'Disetujui')">Setujui</button>
+                                          <button class="btn-del" onclick="ubahStatusCuti(${c.id}, 'Ditolak')">Tolak</button>`
+                                       : `<button class="btn-print" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="ubahStatusCuti(${c.id}, 'Diverifikasi TU')">Verifikasi TU</button>
+                                          ${(c.status_pengajuan === 'Disetujui' || c.status_pengajuan === 'Diverifikasi TU')
+                                              ? `<button class="btn-primary" style="padding:0.35rem 0.6rem; font-size:0.8rem; background:#0284c7;" onclick="cetakSuratCuti(${c.id})">Cetak Surat Izin</button>`
+                                              : c.status_pengajuan === 'Ditolak'
+                                              ? `<button class="btn-secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="cetakSuratCuti(${c.id})">Cetak Penolakan</button>`
+                                              : `<button disabled style="background:#e2e8f0; color:#94a3b8; padding:0.35rem 0.6rem; font-size:0.8rem; cursor:not-allowed;">Cetak Surat</button>`
+                                          }`
+                                   }
                                </td>`
                             : ''
                         }
