@@ -67,6 +67,22 @@ if (tbody) {
     }
 
     let allPegawai = [];
+    
+    const userRole = localStorage.getItem('userRole') || 'Admin Tata Usaha';
+    const isAdmin = (userRole === 'Admin Tata Usaha');
+
+    // Sembunyikan tombol Tambah, Cetak PDF, dan kolom Aksi jika bukan Admin TU
+    if (!isAdmin) {
+        const btnTambah = document.getElementById('open-modal-btn');
+        const btnCetak = document.getElementById('print-btn');
+        const thAksi = document.getElementById('th-aksi-pegawai');
+        const thAksiCuti = document.getElementById('th-aksi-cuti');
+
+        if (btnTambah) btnTambah.style.display = 'none';
+        if (btnCetak) btnCetak.style.display = 'none';
+        if (thAksi) thAksi.style.display = 'none';
+        if (thAksiCuti) thAksiCuti.style.display = 'none';
+    }
 
     document.getElementById('logout-btn').addEventListener('click', () => {
         localStorage.removeItem('isLoggedIn');
@@ -123,11 +139,13 @@ if (tbody) {
                     <td>${p.jabatan}</td>
                     <td><span class="badge badge-${p.status_kerja}">${p.status_kerja}</span></td>
                     <td>${p.no_hp}</td>
-                    <td class="no-print">
-                        <button class="btn-edit" onclick="editPegawai(${p.id})">Edit</button>
-                        <button class="btn-del" onclick="deletePegawai(${p.id})">Hapus</button>
-                    </td>
-
+                    ${isAdmin
+                        ? `<td class="no-print">
+                               <button class="btn-edit" onclick="editPegawai(${p.id})">Edit</button>
+                               <button class="btn-del" onclick="deletePegawai(${p.id})">Hapus</button>
+                           </td>`
+                        : ''
+                    }
                 </tr>
             `;
         });
@@ -231,6 +249,12 @@ if (tbody) {
     async function fetchCuti() {
         const cutiTbody = document.getElementById('cuti-tbody');
         const roleAktif = localStorage.getItem('userRole') || 'Admin Tata Usaha';
+        
+        const theadRow = document.getElementById('cuti-thead-row');
+        if (theadRow && roleAktif === 'Admin Tata Usaha' && !document.getElementById('th-aksi-cuti')) {
+            theadRow.innerHTML += '<th id="th-aksi-cuti">Aksi / Persetujuan</th>';
+        }
+
         try {
             const res = await fetch(`${API_CUTI}?select=*,pegawai(nip,nama_lengkap,divisi)&order=id.desc`, { headers: HEADERS });
             if (!res.ok) {
@@ -257,22 +281,26 @@ if (tbody) {
                         <td>${c.pegawai_pengganti}</td>
                         <td>${c.alasan}</td>
                         <td><span class="badge badge-${kelasBadge}">${c.status_pengajuan}</span></td>
-                                                <td style="display:flex; gap:4px; align-items:center;">
-                            ${roleAktif === 'Admin Tata Usaha'
-                                ? `<button class="btn-print" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="ubahStatusCuti(${c.id}, 'Diverifikasi TU')">Verifikasi TU</button>
-                                   <button class="btn-del" onclick="ubahStatusCuti(${c.id}, 'Ditolak')">Tolak</button>`
-                                : roleAktif === 'Kepala Puskesmas'
-                                ? `<button class="btn-primary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="ubahStatusCuti(${c.id}, 'Disetujui')">Setujui</button>
-                                   <button class="btn-del" onclick="ubahStatusCuti(${c.id}, 'Ditolak')">Tolak</button>`
-                                : ''
-                            }
-                            ${c.status_pengajuan === 'Disetujui'
-                                ? `<button class="btn-primary" style="padding:0.35rem 0.6rem; font-size:0.8rem; background:#0284c7;" onclick="cetakSuratCuti(${c.id})">Cetak Surat Izin</button>`
-                                : c.status_pengajuan === 'Ditolak'
-                                ? `<button class="btn-secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="cetakSuratCuti(${c.id})">Cetak Penolakan</button>`
-                                : `<button disabled style="background:#e2e8f0; color:#94a3b8; padding:0.35rem 0.6rem; font-size:0.8rem; cursor:not-allowed;">Cetak Surat</button>`
-                            }
-                        </td>
+                        ${(roleAktif === 'Admin Tata Usaha' || roleAktif === 'Kepala Puskesmas')
+                            ? `<td style="display:flex; gap:4px; align-items:center;">
+                                ${roleAktif === 'Admin Tata Usaha'
+                                    ? `<td style="display:flex; gap:4px; align-items:center;">
+                                        <button class="btn-print" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="ubahStatusCuti(${c.id}, 'Diverifikasi TU')">Verifikasi TU</button>
+                                        <button class="btn-del" onclick="ubahStatusCuti(${c.id}, 'Ditolak')">Tolak</button>
+                                        ${c.status_pengajuan === 'Disetujui'
+                                            ? `<button class="btn-primary" style="padding:0.35rem 0.6rem; font-size:0.8rem; background:#0284c7;" onclick="cetakSuratCuti(${c.id})">Cetak Surat Izin</button>`
+                                            : c.status_pengajuan === 'Ditolak'
+                                            ? `<button class="btn-secondary" style="padding:0.35rem 0.6rem; font-size:0.8rem;" onclick="cetakSuratCuti(${c.id})">Cetak Penolakan</button>`
+                                            : `<button disabled style="background:#e2e8f0; color:#94a3b8; padding:0.35rem 0.6rem; font-size:0.8rem; cursor:not-allowed;">Cetak Surat</button>`
+                                        }
+                                    </td>`
+                                    : ''
+                                }
+
+                               </td>`
+                            : ''
+                        }
+
                     </tr>
                 `;
             });

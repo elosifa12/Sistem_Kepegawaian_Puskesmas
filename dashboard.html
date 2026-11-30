@@ -29,11 +29,12 @@
             <h4 class="judul-laporan">LAPORAN DATA KEPEGAWAIAN TENAGA KESEHATAN & STAF</h4>
         </div>
         
-                <!-- Menu Tab Navigasi -->
+        <!-- Menu Tab Navigasi (Urutan sesuai Flowchart) -->
         <div class="nav-tabs no-print">
-            <button class="tab-btn active" id="tab-pegawai-btn" onclick="switchTab('pegawai')">Data Tenaga & Unit Kerja</button>
             <button class="tab-btn" id="tab-cuti-btn" onclick="switchTab('cuti')">Pengajuan Cuti & Tukar Jadwal</button>
+            <button class="tab-btn active" id="tab-pegawai-btn" onclick="switchTab('pegawai')">Data Tenaga & Unit Kerja</button>
         </div>
+
 
         <div id="section-pegawai">
 
@@ -65,7 +66,8 @@
                         <th>Jabatan</th>
                         <th>Status</th>
                         <th>No. HP</th>
-                        <th class="no-print">Aksi</th>
+                        <th id="th-aksi-pegawai" class="no-print">Aksi</th>
+
                     </tr>
                 </thead>
                 <tbody id="pegawai-tbody">
